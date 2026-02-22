@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Builder - Debug Logs</title>
+    <style>
+        body {
+            background: #0a0a0b;
+            color: #e8e8ec;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #c9a84c;
+            margin-top: 0;
+            border-bottom: 2px solid #c9a84c;
+            padding-bottom: 10px;
+        }
+        
+        .info-box {
+            background: #1a1a1e;
+            border-left: 3px solid #c9a84c;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .instructions {
+            background: #2c2c34;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h2 {
+            color: #c9a84c;
+            margin-top: 0;
+        }
+        
+        .instructions ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin: 8px 0;
+        }
+        
+        .instructions code {
+            background: #0a0a0b;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        
+        .button-group {
+            margin: 20px 0;
+        }
+        
+        button {
+            background: #c9a84c;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+        }
+        
+        button:hover {
+            background: #dbb860;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        #logsContainer {
+            background: #1a1a1e;
+            border: 1px solid #2c2c34;
+            border-radius: 4px;
+            padding: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .log-entry {
+            margin: 8px 0;
+            padding: 8px;
+            border-left: 3px solid transparent;
+            border-radius: 2px;
+        }
+        
+        .log-entry.log {
+            border-left-color: #999;
+            color: #ccc;
+        }
+        
+        .log-entry.error {
+            border-left-color: #ff4444;
+            color: #ff6666;
+            background: rgba(255, 68, 68, 0.1);
+        }
+        
+        .log-entry.warn {
+            border-left-color: #ffaa00;
+            color: #ffbb44;
+            background: rgba(255, 170, 0, 0.1);
+        }
+        
+        .log-entry.info {
+            border-left-color: #4488ff;
+            color: #6699ff;
+        }
+        
+        .log-timestamp {
+            color: #666;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+        
+        .no-logs {
+            color: #666;
+            text-align: center;
+            padding: 40px 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Royal Builder - Debug Logs</h1>
+        
+        <div class="info-box">
+            <strong>ℹ️ Status: </strong>Keep this window open while testing login. All console logs will appear here automatically.
+        </div>
+        
+        <div class="instructions">
+            <h2>📋 How to Use:</h2>
+            <ol>
+                <li>Keep this window open in a separate tab/window</li>
+                <li>Go to the Royal Builder app in another tab (localhost:3000)</li>
+                <li>Try to login with:
+                    <ul>
+                        <li>Email: <code>admin@royalbuilder.com</code></li>
+                        <li>Password: <code>admin123</code></li>
+                    </ul>
+                </li>
+                <li>All logs from the frontend will appear here automatically</li>
+                <li>Use the buttons below to manage logs</li>
+            </ol>
+        </div>
+        
+        <div class="button-group">
+            <button onclick="loadLogs()">🔄 Refresh Logs</button>
+            <button onclick="clearLogs()">🗑️ Clear Logs</button>
+            <button onclick="exportLogs()">📥 Export as Text</button>
+        </div>
+        
+        <div id="logsContainer">
+            <div class="no-logs">Loading logs...</div>
+        </div>
+    </div>
+
+    <script>
+        function loadLogs() {
+            try {
+                const storedLogs = localStorage.getItem('app_logs');
+                const logsDiv = document.getElementById('logsContainer');
+                
+                if (!storedLogs) {
+                    logsDiv.innerHTML = '<div class="no-logs">No logs yet. Try logging in!</div>';
+                    return;
+                }
+                
+                const logs = JSON.parse(storedLogs);
+                
+                if (logs.length === 0) {
+                    logsDiv.innerHTML = '<div class="no-logs">No logs yet. Try logging in!</div>';
+                    return;
+                }
+                
+                let html = '';
+                logs.forEach((log, index) => {
+                    const entry = log.message || JSON.stringify(log);
+                    const timestamp = log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : 'N/A';
+                    const level = log.level || 'log';
+                    
+                    html += `<div class="log-entry ${level}">
+                        <span class="log-timestamp">${timestamp}</span>
+                        <span>${entry}</span>
+                    </div>`;
+                });
+                
+                logsDiv.innerHTML = html;
+                logsDiv.scrollTop = logsDiv.scrollHeight; // Auto-scroll to bottom
+            } catch (e) {
+                document.getElementById('logsContainer').innerHTML = 
+                    '<div class="log-entry error">Error loading logs: ' + e.message + '</div>';
+            }
+        }
+        
+        function clearLogs() {
+            if (confirm('Are you sure you want to clear all logs?')) {
+                localStorage.removeItem('app_logs');
+                document.getElementById('logsContainer').innerHTML = 
+                    '<div class="no-logs">Logs cleared</div>';
+            }
+        }
+        
+        function exportLogs() {
+            try {
+                const storedLogs = localStorage.getItem('app_logs');
+                if (!storedLogs) {
+                    alert('No logs to export');
+                    return;
+                }
+                
+                const logs = JSON.parse(storedLogs);
+                let text = 'Royal Builder - Debug Logs\n';
+                text += '=' .repeat(60) + '\n';
+                text += 'Exported: ' + new Date().toLocaleString() + '\n';
+                text += '=' .repeat(60) + '\n\n';
+                
+                logs.forEach(log => {
+                    const timestamp = log.timestamp ? new Date(log.timestamp).toLocaleString() : 'N/A';
+                    text += `[${timestamp}] [${log.level}] ${log.message}\n`;
+                });
+                
+                const blob = new Blob([text], { type: 'text/plain' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'debug_logs_' + new Date().getTime() + '.txt';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } catch (e) {
+                alert('Error exporting logs: ' + e.message);
+            }
+        }
+        
+        // Refresh logs every 2 seconds in the background
+        setInterval(loadLogs, 2000);
+        
+        // Initial load
+        loadLogs();
+    </script>
+</body>
+</html>
