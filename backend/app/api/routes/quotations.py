@@ -81,9 +81,12 @@ def get_quotation_pdf(quotation_id: int, db: Session = Depends(get_db)):
     q = db.query(Quotation).filter(Quotation.id == quotation_id).first()
     if not q:
         raise HTTPException(status_code=404, detail="Quotation not found")
-    path = generate_quotation_pdf(q)
+    try:
+        path = generate_quotation_pdf(q)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"PDF generation failed: {str(e)}")
     if not path or not os.path.exists(path):
-        raise HTTPException(status_code=500, detail="PDF generation failed")
+        raise HTTPException(status_code=500, detail="PDF file not created")
     return FileResponse(
         path,
         media_type="application/pdf",

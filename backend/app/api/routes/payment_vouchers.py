@@ -88,9 +88,12 @@ def get_voucher_pdf(voucher_id: int, db: Session = Depends(get_db)):
     pv = db.query(PaymentVoucher).filter(PaymentVoucher.id == voucher_id).first()
     if not pv:
         raise HTTPException(status_code=404, detail="Payment voucher not found")
-    path = generate_payment_voucher_pdf(pv)
+    try:
+        path = generate_payment_voucher_pdf(pv)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"PDF generation failed: {str(e)}")
     if not path or not os.path.exists(path):
-        raise HTTPException(status_code=500, detail="PDF generation failed")
+        raise HTTPException(status_code=500, detail="PDF file not created")
     return FileResponse(
         path,
         media_type="application/pdf",

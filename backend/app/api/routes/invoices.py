@@ -117,9 +117,12 @@ def get_invoice_pdf(invoice_id: int, db: Session = Depends(get_db)):
     inv = db.query(Invoice).filter(Invoice.id == invoice_id).first()
     if not inv:
         raise HTTPException(status_code=404, detail="Invoice not found")
-    path = generate_tax_invoice_pdf(inv)
+    try:
+        path = generate_tax_invoice_pdf(inv)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"PDF generation failed: {str(e)}")
     if not path or not os.path.exists(path):
-        raise HTTPException(status_code=500, detail="PDF generation failed")
+        raise HTTPException(status_code=500, detail="PDF file not created")
     return FileResponse(
         path,
         media_type="application/pdf",

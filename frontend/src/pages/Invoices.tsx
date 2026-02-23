@@ -97,18 +97,29 @@ const Invoices: React.FC = () => {
     setMode("view");
   };
 
-  const handleDownload = (inv: InvoiceType) => {
-    api.get(`/invoices/${inv.id}/pdf`, { responseType: "blob" })
-      .then((res) => {
-        const url = URL.createObjectURL(res.data);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${inv.invoice_no}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
-        toast.success("Download started");
-      })
-      .catch(() => toast.error("Download failed"));
+  const handleDownload = async (inv: InvoiceType) => {
+    try {
+      const res = await api.get(`/invoices/${inv.id}/pdf`, { responseType: "blob" });
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${inv.invoice_no}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Download started");
+    } catch (err: any) {
+      let msg = "Download failed";
+      if (err.response?.data instanceof Blob) {
+        try {
+          const text = await err.response.data.text();
+          const j = JSON.parse(text);
+          msg = j.detail || msg;
+        } catch {}
+      } else if (err.response?.data?.detail) {
+        msg = err.response.data.detail;
+      }
+      toast.error(msg);
+    }
   };
 
   const resetForm = () => {
