@@ -3,19 +3,19 @@ import { useAppDispatch, useAppSelector } from "../hooks/useAppRedux";
 import { fetchProjects, createProject, updateProject, deleteProject, fetchAvailableWorkers } from "../store/slices/projectSlice";
 import { fetchUsers } from "../store/slices/userSlice";
 import { fetchCustomers } from "../store/slices/customerSlice";
-import { fetchWorkers } from "../store/slices/workerSlice";
 import Header from "../components/shared/Header";
 import Badge from "../components/shared/Badge";
 import Modal from "../components/shared/Modal";
+import { useNavigate } from "react-router-dom";
 import { Plus, Edit2, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 const Projects: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { projects, loading } = useAppSelector((s) => s.projects);
-  const { users } = useAppSelector((s) => s.users);
-  const { customers } = useAppSelector((s) => s.customers);
-  const { workers } = useAppSelector((s) => s.workers);
+  const navigate = useNavigate();
+  const { projects = [], loading = false } = useAppSelector((s) => s.projects) ?? {};
+  const { users = [] } = useAppSelector((s) => s.users) ?? {};
+  const { customers = [] } = useAppSelector((s) => s.customers) ?? {};
   const [availableWorkers, setAvailableWorkers] = useState<any[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -36,7 +36,6 @@ const Projects: React.FC = () => {
     dispatch(fetchProjects());
     dispatch(fetchUsers());
     dispatch(fetchCustomers());
-    dispatch(fetchWorkers());
   }, [dispatch]);
 
   // Fetch available workers when modal opens
@@ -141,14 +140,6 @@ const Projects: React.FC = () => {
     return customers.find((c: any) => c.id === customerId)?.name || "-";
   };
 
-  const getWorkerNames = (workerIds?: number[]) => {
-    if (!workerIds || workerIds.length === 0) return "No workers assigned";
-    return workerIds
-      .map((id) => workers.find((w: any) => w.id === id)?.name)
-      .filter(Boolean)
-      .join(", ");
-  };
-
   return (
     <div className="flex-1 overflow-y-auto">
       <Header title="Projects" subtitle="Manage all your construction projects" />
@@ -187,6 +178,12 @@ const Projects: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={project.status === "active" ? "success" : project.status === "completed" ? "info" : "warning"} label={project.status} />
+                    <button
+                      onClick={() => navigate(`/projects/${project.id}`)}
+                      className="px-3 py-1.5 rounded-lg text-sm font-medium bg-dark-700/50 hover:bg-dark-700 text-gray-400 hover:text-gold-400 border border-dark-500"
+                    >
+                      Details
+                    </button>
                     <button onClick={() => handleOpenModal(project)} className="p-2 rounded-lg hover:bg-dark-700 text-gray-400 hover:text-gold-400">
                       <Edit2 size={16} />
                     </button>
@@ -210,12 +207,10 @@ const Projects: React.FC = () => {
                   </div>
                   <div>
                     <p className="text-gray-500">Dates</p>
-                    <p className="text-white font-semibold">{new Date(project.start_date).toLocaleDateString()} - {new Date(project.end_date).toLocaleDateString()}</p>
+                    <p className="text-white font-semibold">
+                    {project.start_date ? new Date(project.start_date).toLocaleDateString() : "-"} - {project.end_date ? new Date(project.end_date).toLocaleDateString() : "-"}
+                  </p>
                   </div>
-                </div>
-                <div className="mt-3 pt-3 border-t border-dark-600">
-                  <p className="text-gray-500 text-sm">Workers Assigned</p>
-                  <p className="text-white font-semibold text-sm">{getWorkerNames(project.worker_ids)}</p>
                 </div>
               </div>
             ))}

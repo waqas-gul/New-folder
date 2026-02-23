@@ -4,6 +4,7 @@ import type { Project, ProjectState } from "../../types";
 
 const initialState: ProjectState = {
   projects: [],
+  current: null,
   loading: false,
   error: null,
 };
@@ -56,6 +57,18 @@ export const deleteProject = createAsyncThunk(
   }
 );
 
+export const fetchProject = createAsyncThunk(
+  "projects/fetchOne",
+  async (id: number, { rejectWithValue }) => {
+    try {
+      const res = await api.get(`/projects/${id}`);
+      return res.data;
+    } catch (err: any) {
+      return rejectWithValue(err.response?.data?.detail || "Failed to fetch project");
+    }
+  }
+);
+
 export const fetchAvailableWorkers = createAsyncThunk(
   "projects/fetchAvailableWorkers",
   async (_, { rejectWithValue }) => {
@@ -94,6 +107,15 @@ const projectSlice = createSlice({
       })
       .addCase(deleteProject.fulfilled, (state, action) => {
         state.projects = state.projects.filter((p) => p.id !== action.payload);
+      })
+      .addCase(fetchProject.pending, (state) => { state.loading = true; state.error = null; })
+      .addCase(fetchProject.fulfilled, (state, action) => {
+        state.loading = false;
+        state.current = action.payload;
+      })
+      .addCase(fetchProject.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
       });
   },
 });

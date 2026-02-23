@@ -5,6 +5,7 @@ import Layout from "./pages/Layout";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Projects from "./pages/Projects";
+import ProjectDetails from "./pages/ProjectDetails";
 import Workers from "./pages/Workers";
 import Customers from "./pages/Customers";
 import Attendance from "./pages/Attendance";
@@ -45,6 +46,7 @@ const App: React.FC = () => {
         >
           <Route index element={<Dashboard />} />
           <Route path="projects" element={<Projects />} />
+          <Route path="projects/:id" element={<ProjectDetails />} />
           <Route path="workers" element={<Workers />} />
           <Route path="customers" element={<Customers />} />
           <Route path="attendance" element={<Attendance />} />

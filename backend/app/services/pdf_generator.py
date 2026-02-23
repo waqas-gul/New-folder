@@ -600,16 +600,15 @@ def _draw_pv_dotted_line(c: canvas.Canvas, x1: float, y: float, x2: float):
     c.setDash()
 
 
-def _draw_pv_bilingual_line(c: canvas.Canvas, y: float, left_en: str, right_ar: str, value: str = "", line_y_offset: float = -3 * mm):
-    """Draw: Arabic first (drawRightString at right margin), then English to the left."""
-    ar_w = _draw_arabic_right(c, CONTENT_RIGHT, y, right_ar, 9)
+def _draw_pv_line(c: canvas.Canvas, y: float, label: str, value: str = "", line_y_offset: float = -3 * mm):
+    """Draw label + dotted line + value (English only)."""
     c.setFont("Helvetica-Bold", 9)
     c.setFillColor(BLACK)
-    left_w = c.stringWidth(left_en, "Helvetica-Bold", 9)
-    c.drawString(CONTENT_LEFT, y, left_en)
+    left_w = c.stringWidth(label, "Helvetica-Bold", 9)
+    c.drawString(CONTENT_LEFT, y, label)
     gap = 4 * mm
     line_start = CONTENT_LEFT + left_w + gap
-    line_end = CONTENT_RIGHT - ar_w - gap
+    line_end = CONTENT_RIGHT - gap
     _draw_pv_dotted_line(c, line_start, y + line_y_offset, line_end)
     if value:
         c.setFont("Helvetica", 9)
@@ -627,40 +626,18 @@ def generate_payment_voucher_pdf(pv) -> str:
 
     # ---- 1) FIRST ROW: Title only (centered) ----
     title_y = CONTENT_TOP - 8 * mm
-    ar_title = "سند صرف"
-    if _ARABIC_FONT:
-        from reportlab.pdfbase import pdfmetrics
-        c.setFont(_ARABIC_FONT, 18)
-        if _check_rtl_support():
-            try:
-                ar_title_w = pdfmetrics.stringWidth(ar_title, _ARABIC_FONT, 18)
-                c.drawRightString(W / 2 + ar_title_w / 2, title_y, ar_title, direction="rtl", shaping=True)
-            except TypeError:
-                ar_title_visual = _reshape_arabic(ar_title)
-                ar_title_w = pdfmetrics.stringWidth(ar_title_visual, _ARABIC_FONT, 18)
-                c.drawRightString(W / 2 + ar_title_w / 2, title_y, ar_title_visual)
-        else:
-            ar_title_visual = _reshape_arabic(ar_title)
-            ar_title_w = pdfmetrics.stringWidth(ar_title_visual, _ARABIC_FONT, 18)
-            c.drawRightString(W / 2 + ar_title_w / 2, title_y, ar_title_visual)
-    else:
-        c.setFont("Helvetica-Bold", 18)
-        c.drawCentredString(W / 2, title_y, "Payment Voucher")
-    c.setFont("Helvetica-Bold", 16)
-    c.drawCentredString(W / 2, title_y - 8 * mm, "PAYMENT VOUCHER")
+    c.setFont("Helvetica-Bold", 18)
+    c.drawCentredString(W / 2, title_y, "Payment Voucher")
 
     # ---- 2) SECOND ROW: 2-column layout (Dhs/Fils left, No/Date right) ----
     row2_y = title_y - 24 * mm  # Spacing between title row and second row
     box_w, box_h = 22 * mm, 8 * mm
     box_gap = 4 * mm
 
-    # Left column: Arabic first (drawRightString), then English to the left
+    # Left column: Dhs. and Fils labels
     label_y = row2_y + box_h + 2 * mm
-    _draw_arabic_right(c, CONTENT_LEFT + box_w, label_y, "درهم", 9)
     c.setFont("Helvetica", 9)
     c.drawString(CONTENT_LEFT, label_y, "Dhs. ")
-    _draw_arabic_right(c, CONTENT_LEFT + 2 * box_w + box_gap, label_y, "فلس", 9)
-    c.setFont("Helvetica", 9)
     c.drawString(CONTENT_LEFT + box_w + box_gap, label_y, "Fils ")
     c.rect(CONTENT_LEFT, row2_y, box_w, box_h)
     c.rect(CONTENT_LEFT + box_w + box_gap, row2_y, box_w, box_h)
@@ -668,20 +645,17 @@ def generate_payment_voucher_pdf(pv) -> str:
     c.drawString(CONTENT_LEFT + 3 * mm, row2_y + 2 * mm, str(pv.amount_dhs))
     c.drawString(CONTENT_LEFT + box_w + box_gap + 3 * mm, row2_y + 2 * mm, str(pv.amount_fils).zfill(2))
 
-    # Right column: Arabic first (drawRightString), then English to the left
+    # Right column: No. and Date
     c.setFont("Helvetica-Bold", 9)
     c.drawRightString(CONTENT_RIGHT, row2_y + box_h + 2 * mm, f"No. {pv.voucher_no or ''}")
-    ar_date_w = _draw_arabic_right(c, CONTENT_RIGHT, row2_y + 2 * mm, "التاريخ", 9)
-    c.setFont("Helvetica-Bold", 9)
-    c.drawRightString(CONTENT_RIGHT - ar_date_w - 2 * mm, row2_y + 2 * mm, f"Date {pv.date} ")
+    c.drawRightString(CONTENT_RIGHT, row2_y + 2 * mm, f"Date {pv.date} ")
 
     # ---- 3) Main body lines (dotted underline structure) ----
     body_y = row2_y - 22 * mm
     line_h = 14 * mm
 
-    _draw_pv_bilingual_line(c, body_y, "Paid to Mr./M/s.", "المدفوع الى السيد / السادة", pv.paid_to or "")
+    _draw_pv_line(c, body_y, "Paid to Mr./M/s.", pv.paid_to or "")
 
-    _draw_arabic_right(c, CONTENT_RIGHT, body_y - line_h, "مبلغ قدره درهم", 9)
     c.setFont("Helvetica-Bold", 9)
     c.drawString(CONTENT_LEFT, body_y - line_h, "The Sum of Dhs.")
     sum_val = (pv.amount_in_words or "")[:65]
@@ -689,16 +663,15 @@ def generate_payment_voucher_pdf(pv) -> str:
     c.setFont("Helvetica", 9)
     c.drawString(CONTENT_LEFT + 42 * mm + 2 * mm, body_y - line_h - 1 * mm, sum_val)
 
-    # Cash/Cheque No, Bank, Dated, التاريخ
+    # Cash/Cheque No, Bank, Dated
     row3_y = body_y - 2 * line_h
-    ar_tarikh3_w = _draw_arabic_right(c, CONTENT_RIGHT, row3_y, "التاريخ", 9)
     c.setFont("Helvetica-Bold", 9)
     c.drawString(CONTENT_LEFT, row3_y, "Cash/Cheque No.")
     _draw_pv_dotted_line(c, CONTENT_LEFT + 42 * mm, row3_y - 3 * mm, CONTENT_LEFT + 82 * mm)
     c.drawString(CONTENT_LEFT + 85 * mm, row3_y, "Bank")
     _draw_pv_dotted_line(c, CONTENT_LEFT + 100 * mm, row3_y - 3 * mm, CONTENT_LEFT + 135 * mm)
     c.drawString(CONTENT_LEFT + 138 * mm, row3_y, "Dated")
-    _draw_pv_dotted_line(c, CONTENT_LEFT + 152 * mm, row3_y - 3 * mm, CONTENT_RIGHT - ar_tarikh3_w - 4 * mm)
+    _draw_pv_dotted_line(c, CONTENT_LEFT + 152 * mm, row3_y - 3 * mm, CONTENT_RIGHT - 4 * mm)
     c.setFont("Helvetica", 9)
     c.drawString(CONTENT_LEFT + 42 * mm + 2 * mm, row3_y - 1 * mm, (pv.cash_or_cheque_no or "")[:18])
     c.drawString(CONTENT_LEFT + 100 * mm + 2 * mm, row3_y - 1 * mm, (pv.bank_name or "")[:15])
@@ -706,7 +679,7 @@ def generate_payment_voucher_pdf(pv) -> str:
 
     # Being
     row4_y = body_y - 3 * line_h
-    _draw_pv_bilingual_line(c, row4_y, "Being", "وذلك عن", pv.being or "")
+    _draw_pv_line(c, row4_y, "Being", pv.being or "")
 
     # ---- 4) Signature section (bottom) ----
     sig_y = row4_y - 28 * mm
@@ -714,17 +687,10 @@ def generate_payment_voucher_pdf(pv) -> str:
     sig_line_y = sig_y - 4 * mm
 
     c.setFont("Helvetica-Bold", 9)
-    sig_left_center = CONTENT_LEFT + 38 * mm + sig_line_w / 2
-    ar_recv_w = _get_arabic_width("توقيع المستلم", 9)
-    _draw_arabic_right(c, sig_left_center + ar_recv_w / 2, sig_y - 12 * mm, "توقيع المستلم", 9)
-    c.setFont("Helvetica-Bold", 9)
     c.drawString(CONTENT_LEFT, sig_y, "Receiver's Sign.")
     _draw_pv_dotted_line(c, CONTENT_LEFT + 38 * mm, sig_line_y, CONTENT_LEFT + 38 * mm + sig_line_w)
 
     sig_right_x = CONTENT_LEFT + CONTENT_WIDTH / 2 + 15 * mm
-    sig_right_center = sig_right_x + 28 * mm + sig_line_w / 2
-    ar_acc_w = _get_arabic_width("المحاسب", 9)
-    _draw_arabic_right(c, sig_right_center + ar_acc_w / 2, sig_y - 12 * mm, "المحاسب", 9)
     c.setFont("Helvetica-Bold", 9)
     c.drawString(sig_right_x, sig_y, "Signature.")
     _draw_pv_dotted_line(c, sig_right_x + 28 * mm, sig_line_y, sig_right_x + 28 * mm + sig_line_w)

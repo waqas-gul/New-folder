@@ -18,6 +18,20 @@ export interface Project {
   created_at: string;
 }
 
+export interface ProjectDetail {
+  id: number;
+  name: string;
+  location?: string;
+  client?: string;
+  manager?: string;
+  budget: number;
+  start_date?: string;
+  end_date?: string;
+  status: "active" | "completed" | "on_hold";
+  worker_ids?: number[];
+  created_at: string;
+}
+
 export interface Worker {
   id: number;
   name: string;
@@ -63,6 +77,7 @@ export interface AuthState {
 
 export interface ProjectState {
   projects: Project[];
+  current: ProjectDetail | null;
   loading: boolean;
   error: string | null;
 }
