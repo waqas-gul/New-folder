@@ -8,6 +8,7 @@ import Projects from "./pages/Projects";
 import ProjectDetails from "./pages/ProjectDetails";
 import Workers from "./pages/Workers";
 import Customers from "./pages/Customers";
+import Materials from "./pages/Materials";
 import Attendance from "./pages/Attendance";
 import Finance from "./pages/Finance";
 import Users from "./pages/Users";
@@ -49,6 +50,7 @@ const App: React.FC = () => {
           <Route path="projects/:id" element={<ProjectDetails />} />
           <Route path="workers" element={<Workers />} />
           <Route path="customers" element={<Customers />} />
+          <Route path="materials" element={<Materials />} />
           <Route path="attendance" element={<Attendance />} />
           <Route path="finance" element={<Finance />} />
           <Route path="invoices" element={<Invoices />} />

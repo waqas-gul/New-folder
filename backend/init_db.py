@@ -11,7 +11,11 @@ sys.path.insert(0, str(backend_dir))
 
 from app.core.database import Base, engine
 # Import all models to register them
-from app.models import User, UserRole
+from app.models import (
+    User, UserRole, Customer, Project, ProjectStatus, Worker,
+    Expense, Finance, Attendance, WorkerAssignment, Invoice, InvoiceItem,
+    PaymentVoucher, Material, ProjectMaterial, MaterialUnit,
+)
 
 from app.core.database import SessionLocal
 from app.core.security import hash_password

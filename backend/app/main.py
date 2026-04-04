@@ -9,13 +9,13 @@ sys.path.insert(0, str(backend_dir))
 from app.models import (
     User, UserRole, Customer, Project, ProjectStatus, Worker,
     Expense, Finance, Attendance, WorkerAssignment, Invoice, InvoiceItem,
-    PaymentVoucher,
+    PaymentVoucher, Material, ProjectMaterial,
 )
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from app.api.routes import users, projects, workers, finance, attendance, customers, invoices, quotations, payment_vouchers
+from app.api.routes import users, projects, workers, finance, attendance, customers, invoices, quotations, payment_vouchers, materials
 
 app = FastAPI(title="Royal Builder Management System", version="1.0.0")
 
@@ -56,6 +56,7 @@ app.include_router(finance.router,     prefix="/api/finance",     tags=["Finance
 app.include_router(invoices.router,   prefix="/api/invoices",    tags=["Invoices"])
 app.include_router(quotations.router, prefix="/api/quotations",  tags=["Quotations"])
 app.include_router(payment_vouchers.router, prefix="/api/payment-vouchers", tags=["Payment Vouchers"])
+app.include_router(materials.router,    prefix="/api/materials",    tags=["Materials"])
 
 @app.get("/")
 def root():

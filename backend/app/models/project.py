@@ -30,3 +30,4 @@ class Project(Base):
     customer = relationship("Customer", back_populates="projects")
     workers  = relationship("WorkerAssignment", back_populates="project")
     expenses = relationship("Expense", back_populates="project")
+    materials_used = relationship("ProjectMaterial", back_populates="project")

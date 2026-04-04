@@ -13,6 +13,7 @@ import {
   Users,
   UserCheck,
   LogOut,
+  Package,
 } from "lucide-react";
 import { useAppDispatch } from "../../hooks/useAppRedux";
 import { logout } from "../../store/slices/authSlice";
@@ -26,6 +27,7 @@ const Sidebar: React.FC = () => {
     { path: "/projects", label: "Projects", icon: Briefcase },
     { path: "/workers", label: "Workers", icon: HardHat },
     { path: "/customers", label: "Customers", icon: UserCheck },
+    { path: "/materials", label: "Materials", icon: Package },
     { path: "/attendance", label: "Attendance", icon: Calendar },
     { path: "/finance", label: "Finance", icon: DollarSign },
     { path: "/invoices", label: "Invoices", icon: FileSpreadsheet },

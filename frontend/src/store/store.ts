@@ -7,6 +7,7 @@ import customerReducer from "./slices/customerSlice";
 import invoiceReducer from "./slices/invoiceSlice";
 import quotationReducer from "./slices/quotationSlice";
 import paymentVoucherReducer from "./slices/paymentVoucherSlice";
+import materialReducer from "./slices/materialSlice";
 
 export const store = configureStore({
   reducer: {
@@ -18,6 +19,7 @@ export const store = configureStore({
     invoice: invoiceReducer,
     quotation: quotationReducer,
     paymentVoucher: paymentVoucherReducer,
+    materials: materialReducer,
   },
 });
 

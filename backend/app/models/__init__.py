@@ -12,6 +12,7 @@ from .quotation import Quotation, QuotationItem
 from .payment_voucher import PaymentVoucher
 from .attendance import Attendance
 from .worker_assignment import WorkerAssignment
+from .material import Material, ProjectMaterial, MaterialUnit
 
 __all__ = [
     "User",
