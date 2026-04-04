@@ -3,7 +3,12 @@ import Header from "../components/shared/Header";
 import Modal from "../components/shared/Modal";
 import { Plus, Edit2, Trash2 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../hooks/useAppRedux";
-import { fetchMaterials, createMaterial, updateMaterial, deleteMaterial } from "../store/slices/materialSlice";
+import {
+  fetchMaterials,
+  createMaterial,
+  updateMaterial,
+  deleteMaterial,
+} from "../store/slices/materialSlice";
 
 interface FormData {
   name: string;
@@ -15,7 +20,9 @@ interface FormData {
 
 const Materials: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { materials, loading, error } = useAppSelector((state) => state.materials);
+  const { materials, loading, error } = useAppSelector(
+    (state) => state.materials,
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<FormData>({
@@ -87,7 +94,10 @@ const Materials: React.FC = () => {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <Header title="Materials" subtitle="Manage materials inventory and pricing" />
+      <Header
+        title="Materials"
+        subtitle="Manage materials inventory and pricing"
+      />
 
       <div className="p-8 space-y-6 animate-fade-in">
         <div className="flex items-center justify-between">
@@ -113,35 +123,65 @@ const Materials: React.FC = () => {
         )}
 
         {loading && (
-          <div className="text-center py-8 text-gray-400">Loading materials...</div>
+          <div className="text-center py-8 text-gray-400">
+            Loading materials...
+          </div>
         )}
 
         {!loading && materials.length === 0 ? (
-          <div className="text-center py-8 text-gray-400">No materials found</div>
+          <div className="text-center py-8 text-gray-400">
+            No materials found
+          </div>
         ) : (
           <div className="card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-dark-600">
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">Material Name</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">Unit</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">Unit Price</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">Quantity</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">Total Value</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">Description</th>
-                    <th className="px-6 py-4 text-center text-sm font-semibold text-gray-300">Actions</th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                      Material Name
+                    </th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                      Unit
+                    </th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                      Unit Price
+                    </th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                      Quantity
+                    </th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                      Total Value
+                    </th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                      Description
+                    </th>
+                    <th className="px-6 py-4 text-center text-sm font-semibold text-gray-300">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {materials.map((material: any) => (
-                    <tr key={material.id} className="border-b border-dark-600 hover:bg-dark-700/50 transition-colors">
-                      <td className="px-6 py-4 text-sm text-white">{material.name}</td>
-                      <td className="px-6 py-4 text-sm text-gray-400">{material.unit}</td>
-                      <td className="px-6 py-4 text-sm text-gray-400">AED {material.unit_price.toFixed(2)}</td>
-                      <td className="px-6 py-4 text-sm text-gray-400">{material.quantity}</td>
+                    <tr
+                      key={material.id}
+                      className="border-b border-dark-600 hover:bg-dark-700/50 transition-colors"
+                    >
+                      <td className="px-6 py-4 text-sm text-white">
+                        {material.name}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-400">
+                        {material.unit}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-400">
+                        AED {material.unit_price.toFixed(2)}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-400">
+                        {material.quantity}
+                      </td>
                       <td className="px-6 py-4 text-sm text-gold-400 font-semibold">
-                        AED {calculateTotal(material.unit_price, material.quantity)}
+                        AED{" "}
+                        {calculateTotal(material.unit_price, material.quantity)}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">
                         {material.description || "-"}
@@ -209,9 +249,7 @@ const Materials: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm text-gray-300 mb-2">
-                Unit *
-              </label>
+              <label className="block text-sm text-gray-300 mb-2">Unit *</label>
               <select
                 value={formData.unit}
                 onChange={(e) =>
@@ -248,9 +286,7 @@ const Materials: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm text-gray-300 mb-2">
-              Quantity
-            </label>
+            <label className="block text-sm text-gray-300 mb-2">Quantity</label>
             <input
               type="number"
               value={formData.quantity}
